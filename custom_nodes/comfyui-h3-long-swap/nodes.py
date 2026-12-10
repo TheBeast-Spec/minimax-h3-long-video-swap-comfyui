@@ -14,7 +14,17 @@ import torch.nn.functional as F
 import folder_paths
 from comfy_execution.graph_utils import ExecutionBlocker
 
-from .plan import FPS, RunStore, carried_prefix, chunk_layout
+from .plan import FPS, RunStore, carried_prefix, chunk_layout, safe_run_name
+
+
+def inside_output(path):
+    """Resolved path, refused unless it sits inside ComfyUI's output folder (a shared
+    workflow must not read or write files anywhere else)."""
+    root = os.path.realpath(folder_paths.get_output_directory())
+    real = os.path.realpath(path)
+    if os.path.commonpath([root, real]) != root:
+        raise ValueError("H3 Long Swap: %s is outside the ComfyUI output folder." % path)
+    return real
 
 _LOG = logging.getLogger("h3_long_swap")
 
@@ -453,8 +463,8 @@ class H3LongSwapSave:
         joined = store.join(plan)
         out_dir = os.path.join(folder_paths.get_output_directory(), "video", "h3_long_swap")
         os.makedirs(out_dir, exist_ok=True)
-        name = next_free_name(out_dir, "%s_%s" % (filename_prefix, plan["run"]))
-        path = os.path.join(out_dir, name)
+        name = next_free_name(out_dir, "%s_%s" % (safe_run_name(filename_prefix), plan["run"]))
+        path = inside_output(os.path.join(out_dir, name))
         write_mp4(path, joined, source["audio"])
         del joined
         status = "All %d chunks done. Joined video: output/video/h3_long_swap/%s" % (
@@ -623,6 +633,7 @@ class H3LongSwapUpscale:
                 raise ValueError("H3 Long Swap upscale: %s is missing from models/%s. "
                                  "Download it from huggingface.co/Comfy-Org/RelayVSR."
                                  % (name, folder))
+        joined_video = inside_output(joined_video)
         frames, audio = decode_video(joined_video)
         n, h, w, _ = frames.shape
         unet = comfy_nodes.UNETLoader().load_unet(unet_name, "default")[0]
@@ -635,7 +646,7 @@ class H3LongSwapUpscale:
         name = tag + ".mp4"
         if os.path.exists(os.path.join(out_dir, name)):
             name = next_free_name(out_dir, tag)
-        path = os.path.join(out_dir, name)
+        path = inside_output(os.path.join(out_dir, name))
         tmp = path + ".part.mp4"
         masks, originals, outside_note = None, None, ""
         if outside_swap == "original video":
