@@ -1,6 +1,6 @@
 {
   "last_node_id": 4073,
-  "last_link_id": 6206,
+  "last_link_id": 6207,
   "nodes": [
     {
       "id": 3000,
@@ -5601,7 +5601,7 @@
         "state": {
           "lastGroupId": 10,
           "lastNodeId": 4073,
-          "lastLinkId": 6206,
+          "lastLinkId": 6207,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -9187,7 +9187,7 @@
         "state": {
           "lastGroupId": 10,
           "lastNodeId": 4073,
-          "lastLinkId": 6206,
+          "lastLinkId": 6207,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -10955,6 +10955,13 @@
                 "name": "ref_videos.ref_video_0",
                 "shape": 7,
                 "type": "IMAGE",
+                "link": 6207
+              },
+              {
+                "localized_name": "ref_video_1",
+                "name": "ref_videos.ref_video_1",
+                "shape": 7,
+                "type": "IMAGE",
                 "link": null
               },
               {
@@ -11125,7 +11132,9 @@
                 "localized_name": "IMAGE",
                 "name": "IMAGE",
                 "type": "IMAGE",
-                "links": []
+                "links": [
+                  6207
+                ]
               }
             ],
             "title": "Half size for <Video 1>",
@@ -12478,7 +12487,7 @@
             "origin_id": 4025,
             "origin_slot": 1,
             "target_id": 4049,
-            "target_slot": 14,
+            "target_slot": 15,
             "type": "*"
           },
           {
@@ -12744,6 +12753,14 @@
             "target_id": 4040,
             "target_slot": 1,
             "type": "*"
+          },
+          {
+            "id": 6207,
+            "origin_id": 4051,
+            "origin_slot": 0,
+            "target_id": 4049,
+            "target_slot": 12,
+            "type": "IMAGE"
           }
         ],
         "extra": {
